@@ -1,0 +1,39 @@
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-4">Mis Aparcamientos</h2>
+        <div class="card shadow-sm border-0">
+            <ul id="listaHistorial" class="list-group list-group-flush">
+                <li class="list-group-item text-center p-4 text-muted">Cargando datos remotos...</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        const res = await fetch('/api/aparcamientos');
+        const data = await res.json();
+        const lista = document.getElementById('listaHistorial');
+        lista.innerHTML = '';
+        
+        if (data.length === 0) {
+            lista.innerHTML = '<li class="list-group-item text-center p-4">No hay aparcamientos registrados.</li>';
+            return;
+        }
+        
+        data.forEach(apar => {
+            const date = new Date(apar.fecha).toLocaleString();
+            lista.innerHTML += `
+                <li class="list-group-item p-3">
+                    <div class="d-flex justify-content-between">
+                        <div><strong>Aparcamiento</strong> <br><small>Lat: ${apar.latitud.toFixed(4)} | Lng: ${apar.longitud.toFixed(4)}</small></div>
+                        <span class="badge bg-secondary">${date}</span>
+                    </div>
+                </li>`;
+        });
+    } catch (err) {
+        document.getElementById('listaHistorial').innerHTML = '<li class="list-group-item text-danger">Error de carga.</li>';
+    }
+});
+</script>
